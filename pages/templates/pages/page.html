@@ -1,0 +1,29 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}{{ page.title }}{% endblock %}
+{% block content %}
+<main role="main" class="container mt-4 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-md-9">
+      <a href="{% url 'pages' %}" class="btn btn-outline-secondary btn-sm mb-3">
+        <i class="fa fa-arrow-left mr-1" aria-hidden="true"></i> Volver a mis páginas</a>
+      <article class="card shadow-sm border-0">
+        <div class="card-body p-4">
+          <h2 class="mb-2 text-break">{{ page.title }}</h2>
+          <p class="small text-muted mb-4"><i class="fa fa-calendar mr-1" aria-hidden="true"></i>
+            Actualizada: {{ page.updated|date:'d/m/Y H:i' }}</p>
+          {% if page.image %}
+            <img src="{% url 'page_image' page.pk %}" alt="Imagen de {{ page.title }}"
+                 class="img-fluid rounded mb-4 mx-auto d-block" style="max-height: 480px; object-fit: contain;">
+          {% endif %}
+          <div class="text-break">{{ page.content|linebreaks }}</div>
+          <hr>
+          <a href="{% url 'page_update' page.pk %}" class="btn btn-dark mr-2 mb-1">
+            <i class="fa fa-pencil mr-1" aria-hidden="true"></i> Editar página</a>
+          <a href="{% url 'page_delete' page.pk %}" class="btn btn-outline-danger mb-1">Eliminar</a>
+        </div>
+      </article>
+    </div>
+  </div>
+</main>
+{% endblock %}

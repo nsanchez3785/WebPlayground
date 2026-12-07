@@ -1,0 +1,29 @@
+# Entornos virtuales
+.venv/
+venv/
+
+# Archivos de Python
+__pycache__/
+*.py[cod]
+
+# Configuracion privada
+.env
+.env.*
+!.env.example
+
+# PyCharm
+.idea/
+
+# Base de datos
+*.sqlite3
+*.sqlite3-*
+
+# Archivos generados
+staticfiles/
+media/
+private_page_images/
+
+# Otros
+*.log
+Thumbs.db
+.DS_Store

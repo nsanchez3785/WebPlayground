@@ -1,0 +1,23 @@
+{% extends 'core/base.html' %}
+{% block title %}Eliminar página{% endblock %}
+{% block content %}
+<main role="main" class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4 text-center">
+          <i class="fa fa-trash-o fa-3x text-danger mb-3" aria-hidden="true"></i>
+          <h2 class="mb-3">Eliminar página</h2>
+          <p>¿Estás seguro de que deseas eliminar <strong>{{ page.title }}</strong>?</p>
+          <p class="text-muted">Esta acción no se puede deshacer.</p>
+          <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-block mb-2">Sí, eliminar página</button>
+            <a href="{% url 'pages' %}" class="btn btn-outline-secondary btn-block">Cancelar</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

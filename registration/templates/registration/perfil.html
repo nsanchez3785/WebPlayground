@@ -1,0 +1,33 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Mi perfil{% endblock %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4">
+                    <h2 class="text-center mb-4">Mi perfil</h2>
+                    <div class="text-center mb-4">
+                        <i class="fa fa-user-circle fa-5x"></i>
+                    </div>
+                    <div class="mb-3">
+                        <label class="font-weight-bold">Nombre de usuario</label>
+                        <p class="form-control">{{ request.user.username }}</p>
+                    </div>
+                    <div class="mb-3">
+                        <label class="font-weight-bold">Correo electrónico</label>
+                        <p class="form-control">{{ request.user.email|default:"No registrado" }}</p>
+                    </div>
+                    <hr>
+                    <h5 class="mb-3">Seguridad de la cuenta</h5>
+                    <a href="{% url 'password_change' %}" class="btn btn-dark btn-block mb-2">
+                        <i class="fa fa-lock"></i>Cambiar contraseña</a>
+                    <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-block">Volver al inicio</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

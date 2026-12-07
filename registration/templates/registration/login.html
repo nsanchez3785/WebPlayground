@@ -1,0 +1,47 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% block title %}Inicio de sesión{% endblock %}
+{% block content %}
+<style>
+  .login-card input {
+    width: 100%;
+    padding: .5rem .75rem;
+    border: 1px solid #ced4da;
+    border-radius: 6px;
+  }
+</style>
+
+<main role="main" class="container">
+  <div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+      <div class="card login-card shadow-sm border-0">
+        <div class="card-body p-4">
+          <h2 class="text-center mb-4">Inicia sesión</h2>
+          {% if request.GET.next and not form.errors %}
+            <div class="alert alert-info">Debes iniciar sesión para acceder a esa página.</div>
+          {% endif %}
+          <form action="" method="post">{% csrf_token %}
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+            {% endif %}
+            {% for field in form %}
+              <div class="mb-3">
+                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                {{ field }}
+              </div>
+            {% endfor %}
+            <input type="hidden" name="next" value="{{ next }}">
+            <button type="submit" class="btn btn-dark w-100">Entrar</button>
+            <div class="text-center mt-3">
+                <a href="{% url 'password_reset' %}">¿Olvidaste tu contraseña?</a>
+            </div>
+            <div class="text-center mt-2">¿No tienes una cuenta?
+                <a href="{% url 'registro' %}">Regístrate aquí</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}
