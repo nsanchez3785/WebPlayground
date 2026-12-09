@@ -1,66 +1,62 @@
+{% load static profile_ui %}
+{% perfil_actual request.user as perfil_nav %}
 <!DOCTYPE html>
 <html lang="es">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <title>{% block title %}Web Playground{% endblock %}</title>
-    {% load static %}
-    <!-- Fuentes -->
     <link href="https://fonts.googleapis.com/css?family=Raleway:400,400i,700,700i" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css?family=Lora:400,400i,700,700i" rel="stylesheet">
-    <!-- Estilos -->
     <link href="{% static 'core/vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
     <link href="{% static 'core/vendor/font-awesome/css/font-awesome.min.css' %}" rel="stylesheet" type="text/css">
     <link href="{% static 'core/css/main.css' %}" rel="stylesheet">
+    <link href="{% static 'core/css/profile_ui.css' %}" rel="stylesheet">
     <style>
-        .card input[type="text"],
-        .card input[type="email"],
-        .card input[type="password"] {
-            width: 100%;
-            padding: .5rem .75rem;
-            border: 1px solid #ced4da;
-            border-radius: 6px;
-        }
-        .card input:focus {
-            outline: none;
-            border-color: #6c757d;
-            box-shadow: 0 0 0 .15rem rgba(108, 117, 125, .2);
-        }
+      .card input[type="text"],
+      .card input[type="email"],
+      .card input[type="password"],
+      .card textarea,
+      .card select {
+        width: 100%;
+        padding: .5rem .75rem;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+      }
+      .card input:focus,
+      .card textarea:focus,
+      .card select:focus {
+        outline: none;
+        border-color: #6c757d;
+        box-shadow: 0 0 0 .15rem rgba(108, 117, 125, .2);
+      }
     </style>
   </head>
-  <body>
-    <body>
-      <!-- Navegación -->
+  <body class="theme-{{ perfil_nav.tema|default:'gris' }}">
       <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
           <a class="navbar-brand" href="{% url 'home' %}">Playground</a>
+          {% if request.user.is_authenticated %}
+            <a href="{% url 'perfil' %}" class="navbar-welcome d-flex align-items-center mr-3">
+              {% include 'registration/avatar_personal.html' with avatar_profile=perfil_nav avatar_size='avatar-nav' only %}
+              <span class="ml-2">Bienvenid@, {% firstof request.user.first_name request.user.username %}</span>
+            </a>
+          {% endif %}
           <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#ned" aria-controls="ned" aria-expanded="false">
             <span class="navbar-toggler-icon"></span>
           </button>
           <div class="collapse navbar-collapse" id="ned">
             <ul class="navbar-nav mr-auto">
-              <li class="nav-item">
-                <a class="nav-link" href="{% url 'home' %}">Inicio</a>
-              </li>
-              <li class="nav-item">
-                <a class="nav-link" href="{% url 'pages' %}">Mis Páginas</a>
-              </li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Inicio</a></li>
+              <li class="nav-item"><a class="nav-link" href="{% url 'pages' %}">Mis Páginas</a></li>
             </ul>
             <ul class="navbar-nav">
                 {% if request.user.is_authenticated %}
                     {% if request.user.is_staff %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="/admin/">Admin</a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="/admin/">Admin</a></li>
                     {% endif %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'perfil' %}">Mi perfil</a>
-                    </li>
-                    <li class="nav-item">
-                        <span class="navbar-text mr-3">
-                            Bienvenid@, {{ request.user.username }}
-                        </span>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'perfil' %}">Mi perfil</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'personalizacion' %}">Personalización</a></li>
                     <li class="nav-item">
                         <form action="{% url 'logout' %}" method="post" class="form-inline">
                             {% csrf_token %}
@@ -68,24 +64,17 @@
                         </form>
                     </li>
                 {% else %}
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'iniciar_sesion' %}">Iniciar sesión</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{% url 'registro' %}">Registrarse</a>
-                    </li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'iniciar_sesion' %}">Iniciar sesión</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{% url 'registro' %}">Registrarse</a></li>
                 {% endif %}
             </ul>
           </div>
         </div>
       </nav>
-      <!-- Contenido -->
       {% block content %}{% endblock %}
-      <!-- Javascript -->
       <script src="{% static 'core/vendor/jquery/jquery.min.js' %}"></script>
       <script src="{% static 'core/vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
       <script src="{% static 'core/js/main.js' %}"></script>
       {% block extra_js %}{% endblock %}
   </body>
 </html>
-

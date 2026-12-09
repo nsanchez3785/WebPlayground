@@ -1,0 +1,27 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Editar correo electrónico{% endblock %}
+
+{% block content %}
+<main class="container mt-5 mb-5">
+  <div class="row justify-content-center"><div class="col-md-7 col-lg-6">
+    <div class="card shadow-sm border-0"><div class="card-body p-4">
+      <h2 class="text-center mb-3">Editar correo electrónico</h2>
+      <p class="text-muted text-center">Tu dirección actual se mantiene hasta que verifiques la nueva.</p>
+      <div class="alert alert-light border"><strong>Correo actual:</strong> {{ request.user.email|default:'No registrado' }}{% if perfil.correo_pendiente %}<br><strong>Pendiente:</strong> {{ perfil.correo_pendiente }}{% endif %}</div>
+      <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        {% for field in form %}
+          <div class="form-group"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% for error in field.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}</div>
+        {% endfor %}
+        <p class="small text-muted">Enviaremos un enlace de un solo uso al nuevo correo. Tendrás 24 horas para confirmarlo desde tu cuenta. Una nueva solicitud sustituye a la anterior.</p>
+        <button class="btn btn-dark btn-block" type="submit"><i class="fa fa-envelope-o mr-1" aria-hidden="true"></i> Enviar enlace de verificación</button>
+        <a class="btn btn-outline-secondary btn-block" href="{% url 'perfil' %}">Volver a mi perfil</a>
+      </form>
+    </div>
+    </div>
+  </div>
+  </div>
+</main>
+{% endblock %}

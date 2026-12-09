@@ -1,0 +1,5 @@
+{% if avatar_profile and avatar_profile.avatar_modo == 'foto' and avatar_profile.foto %}
+  <img class="profile-avatar {{ avatar_size }}" src="{% url 'foto_perfil' %}" alt="" aria-hidden="true">
+{% else %}
+  <i class="fa fa-user-circle profile-avatar-icon {{ avatar_size }} avatar-{% if avatar_profile %}{{ avatar_profile.avatar_color|default:'gris' }}{% else %}gris{% endif %}" aria-hidden="true"></i>
+{% endif %}

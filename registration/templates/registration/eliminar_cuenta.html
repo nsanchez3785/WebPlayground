@@ -1,0 +1,36 @@
+{% extends 'core/base.html' %}
+{% block title %}Eliminar cuenta{% endblock %}
+{% block content %}
+<main class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+          <div class="warning-box mb-4">
+            <h3 class="text-danger mb-2"><i class="fa fa-exclamation-triangle mr-2" aria-hidden="true"></i>Eliminar cuenta</h3>
+            <p class="mb-2">¿Estás segur@ de que deseas eliminar tu cuenta?</p>
+            <p class="mb-0">Esta es la segunda confirmación y la acción <strong>no se puede deshacer</strong>.</p>
+          </div>
+          <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="form-group">
+              <label class="font-weight-bold" for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+              {{ form.password }}
+              {% for error in form.password.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+            </div>
+            <div class="form-group">
+              <label class="font-weight-bold" for="{{ form.confirmacion.id_for_label }}">{{ form.confirmacion.label }}</label>
+              {{ form.confirmacion }}
+              <small class="form-text text-muted">Debes escribir exactamente <strong>ELIMINAR</strong>.</small>
+              {% for error in form.confirmacion.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+            </div>
+            <button type="submit" class="btn btn-danger btn-block mb-2">Sí, eliminar mi cuenta</button>
+            <a href="{% url 'perfil' %}" class="btn btn-outline-secondary btn-block">Cancelar</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

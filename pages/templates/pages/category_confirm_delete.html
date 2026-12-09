@@ -1,0 +1,23 @@
+{% extends 'core/base.html' %}
+{% block title %}Eliminar categoría{% endblock %}
+{% block content %}
+<main role="main" class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow-sm border-0">
+        <div class="card-body p-4 text-center">
+          <i class="fa fa-tags fa-3x text-danger mb-3" aria-hidden="true"></i>
+          <h2 class="mb-3">Eliminar categoría</h2>
+          <p>¿Estás seguro de que deseas eliminar la categoría <strong>{{ category.name }}</strong>?</p>
+          <p class="text-muted">Las páginas que la usen quedarán sin categoría, pero no se eliminarán.</p>
+          <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-block mb-2">Sí, eliminar categoría</button>
+            <a href="{% url 'page_categories' %}" class="btn btn-outline-secondary btn-block">Cancelar</a>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

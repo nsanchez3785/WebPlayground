@@ -1,33 +1,145 @@
 {% extends 'core/base.html' %}
-
 {% block title %}Mi perfil{% endblock %}
-
 {% block content %}
-<div class="container mt-5 mb-5">
-    <div class="row justify-content-center">
-        <div class="col-md-7">
-            <div class="card shadow-sm border-0">
-                <div class="card-body p-4">
-                    <h2 class="text-center mb-4">Mi perfil</h2>
-                    <div class="text-center mb-4">
-                        <i class="fa fa-user-circle fa-5x"></i>
-                    </div>
-                    <div class="mb-3">
-                        <label class="font-weight-bold">Nombre de usuario</label>
-                        <p class="form-control">{{ request.user.username }}</p>
-                    </div>
-                    <div class="mb-3">
-                        <label class="font-weight-bold">Correo electrónico</label>
-                        <p class="form-control">{{ request.user.email|default:"No registrado" }}</p>
-                    </div>
-                    <hr>
-                    <h5 class="mb-3">Seguridad de la cuenta</h5>
-                    <a href="{% url 'password_change' %}" class="btn btn-dark btn-block mb-2">
-                        <i class="fa fa-lock"></i>Cambiar contraseña</a>
-                    <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-block">Volver al inicio</a>
-                </div>
-            </div>
+<main class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      {% for message in messages %}<div class="alert alert-success" role="status">{{ message }}</div>{% endfor %}
+      <div class="card shadow-sm border-0 profile-header-card mb-4">
+        <div class="profile-banner-wrap">
+          {% if perfil.banner %}
+            <div class="profile-banner" style="background-image: linear-gradient(rgba(0,0,0,.18), rgba(0,0,0,.18)), url('{% url 'banner_perfil' %}');"></div>
+          {% else %}
+            <div class="profile-banner profile-banner-default">Banner de perfil</div>
+          {% endif %}
         </div>
+        <div class="card-body text-center pb-4">
+          <div class="profile-identity">
+            {% include 'registration/avatar_personal.html' with avatar_profile=perfil avatar_size='avatar-profile-header' only %}
+          </div>
+          <h2 class="mt-3 mb-1">{% if request.user.first_name or request.user.last_name %}{{ request.user.first_name }} {{ request.user.last_name }}{% else %}{{ request.user.username }}{% endif %}</h2>
+          <p class="text-muted mb-2">@{{ request.user.username }}</p>
+          <p class="text-muted small mb-2">Miembro desde {{ request.user.date_joined|date:'Y' }}</p>
+          {% if perfil.biografia %}<p class="profile-bio mx-auto mb-3" style="max-width: 760px;">{{ perfil.biografia }}</p>{% endif %}
+          <a href="{% url 'personalizacion' %}" class="btn btn-outline-secondary btn-sm"><i class="fa fa-paint-brush mr-1" aria-hidden="true"></i> Personalización</a>
+        </div>
+      </div>
+
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+          <h4 class="mb-3">Información de la cuenta</h4>
+          <div class="row">
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="font-weight-bold" for="profile-username">Nombre de usuario</label>
+                <input class="form-control" id="profile-username" value="{{ request.user.username }}" readonly>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="form-group">
+                <label class="font-weight-bold" for="profile-email">Correo electrónico</label>
+                <input class="form-control" id="profile-email" value="{{ request.user.email|default:'No registrado' }}" readonly>
+                <a href="{% url 'cambiar_correo' %}" class="btn btn-outline-dark btn-sm mt-2"><i class="fa fa-envelope-o mr-1" aria-hidden="true"></i> Editar correo</a>
+                {% if perfil.correo_pendiente %}<p class="small text-muted mt-2 mb-0">Pendiente de verificar: {{ perfil.correo_pendiente }}. Tu correo actual seguirá activo hasta que confirmes el nuevo.</p>{% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+          <h4 class="mb-3">Editar perfil</h4>
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="font-weight-bold" for="{{ form.nombres.id_for_label }}">{{ form.nombres.label }}</label>
+                  {{ form.nombres }}
+                  {% for error in form.nombres.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="font-weight-bold" for="{{ form.apellidos.id_for_label }}">{{ form.apellidos.label }}</label>
+                  {{ form.apellidos }}
+                  {% for error in form.apellidos.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="font-weight-bold" for="{{ form.biografia.id_for_label }}">{{ form.biografia.label }}</label>
+              {{ form.biografia }}
+              <small class="form-text text-muted">Máximo 600 caracteres.</small>
+              {% for error in form.biografia.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="font-weight-bold" for="{{ form.direccion.id_for_label }}">{{ form.direccion.label }}</label>
+                  {{ form.direccion }}
+                  {% for error in form.direccion.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="font-weight-bold" for="{{ form.celular.id_for_label }}">{{ form.celular.label }}</label>
+                  {{ form.celular }}
+                  {% for error in form.celular.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="font-weight-bold" for="{{ form.foto.id_for_label }}">{{ form.foto.label }}</label>
+                  {% if perfil.foto %}
+                    <div class="mb-2"><img class="profile-avatar avatar-large" src="{% url 'foto_perfil' %}" alt="Foto guardada"></div>
+                  {% endif %}
+                  {{ form.foto }}
+                  <small class="form-text text-muted">JPG, PNG, WEBP o GIF. Máximo 5 MB.</small>
+                  {% if perfil.foto %}<div class="form-check mt-2">{{ form.quitar_foto }} <label for="{{ form.quitar_foto.id_for_label }}">{{ form.quitar_foto.label }}</label></div>{% endif %}
+                  {% for error in form.foto.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+                  {% for error in form.quitar_foto.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-group">
+                  <label class="font-weight-bold" for="{{ form.banner.id_for_label }}">{{ form.banner.label }}</label>
+                  {% if perfil.banner %}
+                    <div class="mb-2"><img src="{% url 'banner_perfil' %}" alt="Banner guardado" class="img-fluid rounded" style="max-height: 120px; width: 100%; object-fit: cover;"></div>
+                  {% endif %}
+                  {{ form.banner }}
+                  <small class="form-text text-muted">Tu banner aparecerá detrás de la foto de perfil.</small>
+                  {% if perfil.banner %}<div class="form-check mt-2">{{ form.quitar_banner }} <label for="{{ form.quitar_banner.id_for_label }}">{{ form.quitar_banner.label }}</label></div>{% endif %}
+                  {% for error in form.banner.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+                  {% for error in form.quitar_banner.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+                </div>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-dark btn-block"><i class="fa fa-save mr-1" aria-hidden="true"></i> Guardar cambios</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+          <h4 class="mb-3">Seguridad de la cuenta</h4>
+          <a href="{% url 'password_change' %}" class="btn btn-dark btn-block mb-2"><i class="fa fa-lock mr-1" aria-hidden="true"></i> Cambiar contraseña</a>
+          <a href="{% url 'home' %}" class="btn btn-outline-secondary btn-block">Volver al inicio</a>
+        </div>
+      </div>
+
+      <div class="card shadow-sm border-0 border-danger">
+        <div class="card-body p-4">
+          <h4 class="text-danger mb-3">Eliminar cuenta</h4>
+          <p class="mb-3">Esta acción eliminará tu cuenta y tus datos personales. Antes de hacerlo, el sistema te pedirá una doble confirmación.</p>
+          <a href="{% url 'eliminar_cuenta' %}" class="btn btn-outline-danger"><i class="fa fa-trash mr-1" aria-hidden="true"></i> Eliminar mi cuenta</a>
+        </div>
+      </div>
     </div>
-</div>
+  </div>
+</main>
 {% endblock %}

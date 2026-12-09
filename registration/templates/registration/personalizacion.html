@@ -1,0 +1,53 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Personalización{% endblock %}
+
+{% block content %}
+
+<main class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+      <div class="card shadow-sm border-0"><div class="card-body p-4">
+        <h2 class="text-center mb-2">Personalización</h2>
+        <p class="text-center text-muted mb-4">Elige cómo quieres ver Web Playground.</p>
+        {% for message in messages %}<div class="alert alert-success" role="status">{{ message }}</div>{% endfor %}
+        <div class="text-center mb-3">{% include 'registration/avatar_personal.html' with avatar_profile=perfil_nav avatar_size='avatar-large' only %}</div>
+        <form method="post">
+          {% csrf_token %}
+          {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+          <fieldset class="mb-4">
+            <legend class="h5">Imagen de perfil</legend>
+            {{ form.avatar_modo }}
+            {% for error in form.avatar_modo.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+            {% if not perfil_nav.foto %}<small class="text-muted">Si prefieres una foto, <a href="{% url 'perfil' %}">súbela desde Mi perfil</a>.</small>{% endif %}
+          </fieldset>
+          <fieldset class="mb-4">
+            <legend class="h5">Color de tu icono</legend>
+            <p class="text-muted small">Se utiliza cuando seleccionas el icono de usuario.</p>
+            <div class="profile-color-grid">
+              {% for radio in form.avatar_color %}
+                <label class="profile-color-choice">{{ radio.tag }}<i class="fa fa-user-circle fa-2x avatar-{{ radio.data.value }}" aria-hidden="true"></i><span>{{ radio.choice_label }}</span></label>
+              {% endfor %}
+            </div>
+            {% for error in form.avatar_color.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+          </fieldset>
+          <hr>
+          <fieldset class="mb-4">
+            <legend class="h5">Color de la interfaz</legend>
+            <p class="text-muted small">Cambia la barra superior, los botones principales y los detalles de color. Solo afecta a tu cuenta.</p>
+            <div class="profile-color-grid">
+              {% for radio in form.tema %}
+                <label class="profile-color-choice">{{ radio.tag }}<span class="profile-color-swatch swatch-{{ radio.data.value }}" aria-hidden="true"></span><span>{{ radio.choice_label }}</span></label>
+              {% endfor %}
+            </div>
+            {% for error in form.tema.errors %}<small class="text-danger d-block">{{ error }}</small>{% endfor %}
+          </fieldset>
+          <button type="submit" class="btn btn-dark btn-block"><i class="fa fa-save mr-1" aria-hidden="true"></i> Guardar personalización</button>
+          <a href="{% url 'perfil' %}" class="btn btn-outline-secondary btn-block">Volver a mi perfil</a>
+        </form>
+      </div>
+      </div>
+    </div>
+  </div>
+</main>
+{% endblock %}

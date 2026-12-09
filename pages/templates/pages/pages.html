@@ -4,42 +4,74 @@
 {% block content %}
 <main role="main" class="container mt-4 mb-5">
   <div class="row justify-content-center">
-    <div class="col-md-10">
+    <div class="col-lg-10">
       <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
         <div class="mb-2">
           <h2 class="mb-1">Mis páginas</h2>
           <p class="text-muted mb-0">Administra tus páginas, {{ request.user.username }}.</p>
         </div>
-        <a href="{% url 'page_create' %}" class="btn btn-dark mb-2">
-          <i class="fa fa-plus mr-1" aria-hidden="true"></i> Agregar página
-        </a>
+        <div class="mb-2 text-right">
+          <a href="{% url 'page_categories' %}" class="btn btn-outline-secondary mb-2"><i class="fa fa-tags mr-1" aria-hidden="true"></i> Categorías</a>
+          <a href="{% url 'page_create' %}" class="btn btn-dark mb-2"><i class="fa fa-plus mr-1" aria-hidden="true"></i> Agregar página</a>
+        </div>
       </div>
-      {% for message in messages %}
-        <div class="alert alert-success" role="status">{{ message }}</div>
-      {% endfor %}
+
+      {% for message in messages %}<div class="alert alert-success" role="status">{{ message }}</div>{% endfor %}
+
+      <div class="card shadow-sm border-0 mb-4 filter-card">
+        <div class="card-body p-4">
+          <form method="get">
+            <div class="form-row align-items-end">
+              <div class="col-md-5">
+                <label class="font-weight-bold" for="id_q">Buscar</label>
+                <input type="text" id="id_q" name="q" class="form-control" value="{{ q }}" placeholder="Buscar por título o contenido">
+              </div>
+              <div class="col-md-3">
+                <label class="font-weight-bold" for="id_categoria">Categoría</label>
+                <select name="categoria" id="id_categoria" class="form-control">
+                  <option value="">Todas</option>
+                  {% for category in categories %}
+                    <option value="{{ category.pk }}" {% if selected_category_id == category.pk|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-md-2">
+                <label class="font-weight-bold" for="id_orden">Orden</label>
+                <select name="orden" id="id_orden" class="form-control">
+                  <option value="az" {% if orden == 'az' %}selected{% endif %}>A - Z</option>
+                  <option value="za" {% if orden == 'za' %}selected{% endif %}>Z - A</option>
+                  <option value="recientes" {% if orden == 'recientes' %}selected{% endif %}>Más recientes</option>
+                  <option value="antiguas" {% if orden == 'antiguas' %}selected{% endif %}>Más antiguas</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <button type="submit" class="btn btn-dark btn-block">Filtrar</button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+
       {% for page in pages %}
         <article class="card shadow-sm border-0 mb-4">
           <div class="row no-gutters align-items-center">
             <div class="col-md-4 p-3">
               {% if page.image %}
-                <img src="{% url 'page_image' page.pk %}" alt="Imagen de {{ page.title }}"
-                     class="img-fluid rounded w-100" style="height: 185px; object-fit: cover;" loading="lazy">
+                <img src="{% url 'page_image' page.pk %}" alt="Imagen de {{ page.title }}" class="img-fluid rounded w-100" style="height: 185px; object-fit: cover;" loading="lazy">
               {% else %}
                 <img src="{% static 'core/img/placeholder.png' %}" alt="Sin imagen" class="img-fluid rounded">
               {% endif %}
             </div>
             <div class="col-md-8">
               <div class="card-body">
+                {% if page.category %}<span class="category-badge mb-2">{{ page.category.name }}</span>{% endif %}
                 <h4 class="card-title mb-2 text-break">{{ page.title }}</h4>
-                <p class="small text-muted"><i class="fa fa-calendar mr-1" aria-hidden="true"></i>
-                  Actualizada: {{ page.updated|date:'d/m/Y H:i' }}</p>
+                <p class="small text-muted"><i class="fa fa-calendar mr-1" aria-hidden="true"></i>Actualizada: {{ page.updated|date:'d/m/Y H:i' }}</p>
                 <p class="card-text text-break">{{ page.content|truncatechars:200 }}</p>
                 <div class="d-flex flex-wrap">
                   <a href="{% url 'page' page.pk %}" class="btn btn-dark btn-sm mr-2 mb-1">Leer más</a>
-                  <a href="{% url 'page_update' page.pk %}" class="btn btn-outline-secondary btn-sm mr-2 mb-1">
-                    <i class="fa fa-pencil mr-1" aria-hidden="true"></i> Editar</a>
-                  <a href="{% url 'page_delete' page.pk %}" class="btn btn-outline-danger btn-sm mb-1">
-                    <i class="fa fa-trash mr-1" aria-hidden="true"></i> Eliminar</a>
+                  <a href="{% url 'page_update' page.pk %}" class="btn btn-outline-secondary btn-sm mr-2 mb-1"><i class="fa fa-pencil mr-1" aria-hidden="true"></i> Editar</a>
+                  <a href="{% url 'page_delete' page.pk %}" class="btn btn-outline-danger btn-sm mb-1"><i class="fa fa-trash mr-1" aria-hidden="true"></i> Eliminar</a>
                 </div>
               </div>
             </div>
@@ -49,9 +81,9 @@
         <div class="card shadow-sm border-0 text-center">
           <div class="card-body py-5">
             <i class="fa fa-file-text-o fa-4x text-muted mb-3" aria-hidden="true"></i>
-            <h4>Aún no tienes páginas</h4>
-            <p class="text-muted">Crea tu primera página con un título, una imagen y una descripción.</p>
-            <a href="{% url 'page_create' %}" class="btn btn-dark">Crear mi primera página</a>
+            <h4>No se encontraron páginas</h4>
+            <p class="text-muted">Crea una nueva página o cambia los filtros de búsqueda.</p>
+            <a href="{% url 'page_create' %}" class="btn btn-dark">Crear página</a>
           </div>
         </div>
       {% endfor %}

@@ -12,9 +12,32 @@ from .storage import private_page_storage
 logger = logging.getLogger(__name__)
 
 
+
 def page_image_path(instance, filename):
     extension = Path(filename).suffix.lower()
     return f'pages/{uuid4().hex}{extension}'
+
+
+class PageCategory(models.Model):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='page_categories',
+        verbose_name='Usuario',
+    )
+    name = models.CharField('Nombre', max_length=80)
+    created = models.DateTimeField(auto_now_add=True, verbose_name='Fecha de creación')
+
+    class Meta:
+        verbose_name = 'categoría'
+        verbose_name_plural = 'categorías'
+        ordering = ['name']
+        constraints = [
+            models.UniqueConstraint(fields=['owner', 'name'], name='pages_unique_category_per_owner'),
+        ]
+
+    def __str__(self):
+        return self.name
 
 
 class Page(models.Model):
@@ -23,6 +46,14 @@ class Page(models.Model):
         on_delete=models.CASCADE,
         related_name='personal_pages',
         verbose_name='Usuario',
+    )
+    category = models.ForeignKey(
+        PageCategory,
+        on_delete=models.SET_NULL,
+        related_name='pages',
+        verbose_name='Categoría',
+        null=True,
+        blank=True,
     )
     title = models.CharField(verbose_name='Título', max_length=200)
     image = models.ImageField(
@@ -40,6 +71,7 @@ class Page(models.Model):
 
     def __str__(self):
         return self.title
+
 
 
 def delete_image_after_commit(storage, name, using):
