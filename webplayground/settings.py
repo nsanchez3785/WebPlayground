@@ -132,26 +132,25 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
 
-EMAIL_BACKEND = 'registration.email_backends.ReadableConsoleEmailBackend'
-DEFAULT_FROM_EMAIL = 'Web Playground <webplaygroun@gmail.com>'
 
-if DEBUG:
-    EMAIL_BACKEND = (
-        'registration.email_backends.ReadableConsoleEmailBackend'
-    )
-else:
-    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+# Configuracion de correo electronico
+
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '').strip()
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '').replace(' ', '')
 
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-
-EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+EMAIL_USE_SSL = False
+EMAIL_TIMEOUT = 30
 
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER or 'webmaster@localhost'
 
-EMAIL_TIMEOUT = 30
+if DEBUG:
+    EMAIL_BACKEND = 'registration.email_backends.ReadableConsoleEmailBackend'
+else:
+    EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+
 
 # Configuración de autenticación
 LOGIN_URL = 'iniciar_sesion'
